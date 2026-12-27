@@ -110,3 +110,55 @@ export function isNoticePending(notice, now = Date.now()) {
   if (notice.ends_at && new Date(notice.ends_at).getTime() < now) return false
   return true
 }
+
+const LEGACY_PRICING_LABELS = new Map([
+  ['stylizacja rzęs', 'Stylizacja Rzęs i Brwi'],
+  ['stylizacja rzes', 'Stylizacja Rzęs i Brwi'],
+])
+
+const ALPHABETICAL_PRICING_GROUP = 'stylizacja rzęs i brwi'
+
+function shouldSortPricingGroup(group, label) {
+  return group?.id === 'rzesy' || label.toLocaleLowerCase('pl') === ALPHABETICAL_PRICING_GROUP
+}
+
+export function sortPricingRows(rows) {
+  return [...(rows ?? [])].sort((a, b) =>
+    String(a?.name ?? '').localeCompare(String(b?.name ?? ''), 'pl', {
+      numeric: true,
+      sensitivity: 'base',
+    }),
+  )
+}
+
+export function normalizePricingLabel(label) {
+  const clean = String(label ?? '').trim()
+  if (!clean) return ''
+  return LEGACY_PRICING_LABELS.get(clean.toLocaleLowerCase('pl')) ?? clean
+}
+
+export function normalizePricingGroups(groups) {
+  if (!Array.isArray(groups)) return groups
+
+  const merged = []
+  const byLabel = new Map()
+
+  for (const group of groups) {
+    if (!group || typeof group !== 'object') continue
+    const label = normalizePricingLabel(group.label)
+    const key = label.toLocaleLowerCase('pl')
+    const rows = Array.isArray(group.rows) ? group.rows : []
+
+    if (key && byLabel.has(key)) {
+      const existing = merged[byLabel.get(key)]
+      existing.rows = [...existing.rows, ...rows]
+    } else {
+      if (key) byLabel.set(key, merged.length)
+      merged.push({ ...group, label, rows })
+    }
+  }
+
+  return merged.map((group) =>
+    shouldSortPricingGroup(group, group.label) ? { ...group, rows: sortPricingRows(group.rows) } : group,
+  )
+}

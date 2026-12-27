@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isSupabaseConfigured } from '../lib/supabaseConfig'
 import { contactDefaults, sectionDefaults } from '../data/defaults'
-import { ContentContext, isNoticePending } from './context'
+import { ContentContext, isNoticePending, normalizePricingGroups } from './context'
 import { DEFAULT_THEME, themeTokens } from './themes'
 
 // Panel edytuje tylko te pola. Reszta sekcji zostaje w kodzie — stary zapis
@@ -39,6 +39,10 @@ function mergeLiveSections(rows) {
 
   if (next.hero?.description === RETIRED_HERO_DESCRIPTION) {
     next.hero = { ...next.hero, description: sectionDefaults.hero.description }
+  }
+
+  if (Array.isArray(next.pricing?.groups)) {
+    next.pricing = { ...next.pricing, groups: normalizePricingGroups(next.pricing.groups) }
   }
 
   return next

@@ -19,13 +19,17 @@ const BLOCKS = [
   { key: 'avoid', title: 'Przeciwwskazania', label: 'Przeciwwskazania', placeholder: 'Kiedy zabiegu nie wykonujemy' },
 ]
 
+const CUSTOM_CATEGORY = '__custom__'
+
 // Edycja pozycji cennika: okno „Dowiedz się więcej” jak na stronie — klikasz w tekst i wpisujesz.
 export function TreatmentEditForm({ value, categories, onChange }) {
   const wide = useMediaQuery('(min-width: 60rem)')
   const stageRef = useRef(null)
   const [overflow, setOverflow] = useState(false)
-  const listId = 'adm-pricing-categories-inline'
+  const [customCategory, setCustomCategory] = useState(false)
   const info = value.info ?? {}
+  const matchedCategory = categories.find((label) => label === value.category)
+  const isCustomCategory = customCategory || (Boolean(value.category) && !matchedCategory)
 
   const patch = (next) => onChange({ ...value, ...next })
   const patchInfo = (next) => patch({ info: { ...info, ...next } })
@@ -160,21 +164,45 @@ export function TreatmentEditForm({ value, categories, onChange }) {
 
   return (
     <div className="pkg-editor tm-editor">
-      <label className="pkg-editor__strip">
-        <span className="pkg-editor__strip-label">Kategoria w cenniku</span>
-        <input
-          className="adm-input"
-          list={listId}
-          value={value.category ?? ''}
-          onChange={(event) => patch({ category: event.target.value })}
-          placeholder="np. Pedicure"
-        />
-        <datalist id={listId}>
-          {categories.map((label) => (
-            <option key={label} value={label} />
-          ))}
-        </datalist>
-      </label>
+      <div className="pkg-editor__strip tm-editor__category">
+        <label className="pkg-editor__strip-label" htmlFor="adm-pricing-category-select">
+          Kategoria w cenniku
+        </label>
+        <div className="tm-editor__category-controls">
+          <select
+            id="adm-pricing-category-select"
+            className="adm-input"
+            value={isCustomCategory ? CUSTOM_CATEGORY : (matchedCategory ?? '')}
+            onChange={(event) => {
+              const next = event.target.value
+              if (next === CUSTOM_CATEGORY) {
+                setCustomCategory(true)
+                patch({ category: matchedCategory ? '' : (value.category ?? '') })
+              } else {
+                setCustomCategory(false)
+                patch({ category: next })
+              }
+            }}
+          >
+            {categories.map((label) => (
+              <option key={label} value={label}>
+                {label}
+              </option>
+            ))}
+            <option value={CUSTOM_CATEGORY}>Inna kategoria…</option>
+          </select>
+          {isCustomCategory ? (
+            <input
+              className="adm-input"
+              aria-label="Nazwa nowej kategorii"
+              value={value.category ?? ''}
+              onChange={(event) => patch({ category: event.target.value })}
+              placeholder="Wpisz nazwę kategorii"
+              autoFocus
+            />
+          ) : null}
+        </div>
+      </div>
 
       <div ref={stageRef} className="pkg-editor__stage">
         {wide ? (

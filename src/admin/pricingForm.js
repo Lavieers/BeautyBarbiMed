@@ -1,3 +1,4 @@
+import { normalizePricingLabel } from '../content/context'
 import { rowKey, treatmentGuide } from '../data/treatmentGuide'
 
 export const INFO_TEXT_FIELDS = ['duration', 'what', 'forWhom', 'effects', 'avoid', 'note']
@@ -67,8 +68,8 @@ export function finalizePricingRow(value) {
   const name = String(value.name ?? '').trim()
   if (!name) return { error: 'Wpisz nazwę zabiegu.' }
 
-  const category = String(value.category ?? '').trim()
-  if (!category) return { error: 'Wpisz kategorię.' }
+  const category = normalizePricingLabel(value.category)
+  if (!category) return { error: 'Wybierz lub wpisz kategorię.' }
 
   const price = withCurrency(value.price)
   if (!price) return { error: 'Wpisz cenę.' }

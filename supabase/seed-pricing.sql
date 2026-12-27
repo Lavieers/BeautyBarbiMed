@@ -34,13 +34,13 @@ VALUES (
       },
       {
         "id": "rzesy",
-        "label": "Stylizacja Rzęs",
+        "label": "Stylizacja Rzęs i Brwi",
         "rows": [
-          { "id": "uzup-1-1",    "name": "Uzupełnienie rzęs 1:1",              "price": "100 zł" },
-          { "id": "uzup-2-3d",   "name": "Uzupełnienie rzęs 2/3D",            "price": "130 zł" },
           { "id": "przed-2-3d",  "name": "Przedłużanie rzęs 2/3D",            "price": "160 zł" },
           { "id": "przed-3-4d",  "name": "Przedłużanie rzęs 3/4D",            "price": "180 zł" },
-          { "id": "mokry-efekt", "name": "Przedłużanie rzęs Mokry Efekt",     "price": "150 zł" }
+          { "id": "mokry-efekt", "name": "Przedłużanie rzęs Mokry Efekt",     "price": "150 zł" },
+          { "id": "uzup-1-1",    "name": "Uzupełnienie rzęs 1:1",              "price": "100 zł" },
+          { "id": "uzup-2-3d",   "name": "Uzupełnienie rzęs 2/3D",            "price": "130 zł" }
         ]
       },
       {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { sectionDefaults } from '../../data/defaults'
-import { useContent } from '../../content/context'
+import { normalizePricingGroups, normalizePricingLabel, useContent } from '../../content/context'
 import AdminIcon from '../AdminIcon'
 import {
   finalizePricingRow,
@@ -30,12 +30,13 @@ function slugId(text) {
 function flattenPricingRows(groups) {
   const out = []
   for (const group of groups ?? []) {
+    const category = normalizePricingLabel(group.label)
     for (const row of group.rows ?? []) {
       out.push({
         id: row.id,
         name: row.name,
         price: row.price,
-        category: group.label ?? '',
+        category,
         groupId: group.id,
         info: row.info,
       })
@@ -44,18 +45,37 @@ function flattenPricingRows(groups) {
   return out
 }
 
-function groupPricingRows(flat) {
+function groupPricingRows(flat, knownGroups = []) {
+  const idByLabel = new Map()
+  for (const group of [...(sectionDefaults.pricing?.groups ?? []), ...knownGroups]) {
+    const label = normalizePricingLabel(group?.label)
+    const key = label.toLocaleLowerCase('pl')
+    if (key && group?.id && !idByLabel.has(key)) {
+      idByLabel.set(key, group.id)
+    }
+  }
+
   const groups = []
   const indexByLabel = new Map()
+  const usedIds = new Set()
 
   for (const row of flat) {
-    const label = String(row.category ?? '').trim() || 'Inne'
-    let idx = indexByLabel.get(label)
+    const label = normalizePricingLabel(row.category) || 'Inne'
+    const key = label.toLocaleLowerCase('pl')
+    let idx = indexByLabel.get(key)
     if (idx === undefined) {
       idx = groups.length
-      indexByLabel.set(label, idx)
+      indexByLabel.set(key, idx)
+      const baseId = idByLabel.get(key) || slugId(label)
+      let id = baseId
+      let suffix = 2
+      while (usedIds.has(id)) {
+        id = `${baseId}-${suffix}`
+        suffix += 1
+      }
+      usedIds.add(id)
       groups.push({
-        id: row.groupId || slugId(label),
+        id,
         label,
         rows: [],
       })
@@ -68,7 +88,7 @@ function groupPricingRows(flat) {
     })
   }
 
-  return groups
+  return normalizePricingGroups(groups)
 }
 
 function PricingPanel() {
@@ -91,17 +111,26 @@ function PricingPanel() {
   const rows = flattenPricingRows(pricing.groups)
 
   const categories = useMemo(() => {
-    const labels = new Set((pricing.groups ?? []).map((group) => group.label).filter(Boolean))
-    for (const row of rows) {
-      if (row.category?.trim()) labels.add(row.category.trim())
+    const seen = new Set()
+    const list = []
+    const add = (raw) => {
+      const label = normalizePricingLabel(raw)
+      const key = label.toLocaleLowerCase('pl')
+      if (!label || seen.has(key)) return
+      seen.add(key)
+      list.push(label)
     }
-    return [...labels].sort((a, b) => a.localeCompare(b, 'pl'))
+
+    for (const group of pricing.groups ?? []) add(group.label)
+    for (const group of sectionDefaults.pricing?.groups ?? []) add(group.label)
+    for (const row of rows) add(row.category)
+    return list
   }, [pricing.groups, rows])
 
   const setRows = (nextRows) => {
     setDraft({
       key: sectionKey,
-      value: { ...pricing, groups: groupPricingRows(nextRows) },
+      value: { ...pricing, groups: groupPricingRows(nextRows, pricing.groups) },
     })
   }
 
@@ -147,7 +176,7 @@ function PricingPanel() {
       const nextRows = [...rows, row]
       setRows(nextRows)
       setFlashRow(
-        flattenPricingRows(groupPricingRows(nextRows)).findIndex(
+        flattenPricingRows(groupPricingRows(nextRows, pricing.groups)).findIndex(
           (item) => item.name === row.name && item.price === row.price && item.category === row.category,
         ),
       )

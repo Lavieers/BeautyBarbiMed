@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { pathForSection, sectionFromPathname } from './admin/adminRoutes.js'
-import { isNoticePending, isNoticeVisible } from './content/context.js'
+import { finalizePricingRow } from './admin/pricingForm.js'
+import {
+  isNoticePending,
+  isNoticeVisible,
+  normalizePricingGroups,
+  normalizePricingLabel,
+} from './content/context.js'
 import { DEFAULT_THEME, themeTokens } from './content/themes.js'
 import { imageSrc, tileLabel } from './components/galleryHelpers.js'
 import { fallbackSteps, resolveCardText, resolveLead, resolveSteps } from './lib/packageDetails.js'
@@ -151,5 +157,48 @@ describe('adresy panelu i SEO', () => {
     expect(head).toContain('rel="canonical"')
     expect(head).toContain('application/ld+json')
     expect(head).not.toContain('</script><script')
+  })
+
+  it('zamienia dawną nazwę kategorii Stylizacja Rzęs na Stylizacja Rzęs i Brwi', () => {
+    expect(normalizePricingLabel('Stylizacja Rzęs')).toBe('Stylizacja Rzęs i Brwi')
+    expect(normalizePricingLabel('  stylizacja rzęs  ')).toBe('Stylizacja Rzęs i Brwi')
+    expect(normalizePricingLabel('Pedicure')).toBe('Pedicure')
+
+    const merged = normalizePricingGroups([
+      {
+        id: 'rzesy',
+        label: 'Stylizacja Rzęs',
+        rows: [
+          { id: 'przed', name: 'Przedłużanie rzęs 2/3D', price: '140 zł' },
+          { id: 'henna', name: 'Henna Brwi z regulacją', price: '45 zł' },
+        ],
+      },
+      {
+        id: 'rzesy-brwi',
+        label: 'Stylizacja Rzęs i Brwi',
+        rows: [{ id: 'lam', name: 'Laminacja Rzęs', price: '70 zł' }],
+      },
+      {
+        id: 'pedicure',
+        label: 'Pedicure',
+        rows: [
+          { id: 'z', name: 'Pedicure SPA', price: '140 zł' },
+          { id: 'a', name: 'Pedicure hybrydowy', price: '130 zł' },
+        ],
+      },
+    ])
+    expect(merged).toHaveLength(2)
+    expect(merged[0].label).toBe('Stylizacja Rzęs i Brwi')
+    expect(merged[0].rows.map((row) => row.id)).toEqual(['henna', 'lam', 'przed'])
+    expect(merged[1].rows.map((row) => row.id)).toEqual(['z', 'a'])
+
+    const { row, error } = finalizePricingRow({
+      name: 'Laminacja brwi',
+      category: 'Stylizacja Rzęs',
+      price: '120',
+    })
+    expect(error).toBeUndefined()
+    expect(row.category).toBe('Stylizacja Rzęs i Brwi')
+    expect(row.price).toBe('120 zł')
   })
 })
