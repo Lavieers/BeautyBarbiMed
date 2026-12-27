@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import logoMark from '../assets/logotb-mark.png'
 import Button from './Button'
-import { useContactInfo } from '../content/context'
+import { useContactInfo, useOfferVisible } from '../content/context'
 import { usePortfolioImages } from '../data/galleryFallback'
 import { navLinks } from './navLinks'
 import { useDismissOnBack } from '../lib/useModalBehavior'
@@ -24,9 +24,13 @@ function Navbar() {
   const sectionHref = (href) => (pathname === '/' ? href : `/${href}`)
   const contact = useContactInfo()
   const hasGallery = usePortfolioImages().length > 0
+  const showOffer = useOfferVisible()
   const links = useMemo(
-    () => (hasGallery ? navLinks : navLinks.filter((link) => link.href !== '#galeria')),
-    [hasGallery],
+    () =>
+      navLinks.filter(
+        (link) => (hasGallery || link.href !== '#galeria') && (showOffer || link.href !== '#oferta'),
+      ),
+    [hasGallery, showOffer],
   )
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)

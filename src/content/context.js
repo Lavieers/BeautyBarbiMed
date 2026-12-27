@@ -43,6 +43,11 @@ export function useSection(key) {
   )
 }
 
+export function useOfferVisible() {
+  const offer = useSection('offer')
+  return Boolean(offer.visible)
+}
+
 export function useContactInfo() {
   const { contact } = useContent()
   return useMemo(() => withPlainDashes(contact), [contact])

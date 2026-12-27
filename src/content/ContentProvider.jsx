@@ -9,7 +9,7 @@ import { DEFAULT_THEME, themeTokens } from './themes'
 const LIVE_SECTION_FIELDS = {
   hero: ['description'],
   about: ['paragraph', 'teamLabel', 'team'],
-  offer: ['categories'],
+  offer: ['categories', 'visible'],
   pricing: ['groups'],
 }
 

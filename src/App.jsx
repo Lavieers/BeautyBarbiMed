@@ -25,6 +25,7 @@ const TreatmentModal = lazy(loadTreatmentModal)
 function App() {
   const skinGuide = useSection('skinGuide')
   const offer = useSection('offer')
+  const showOffer = Boolean(offer.visible)
 
   // „Dowiedz się więcej” przy pakiecie – pakiet zostaje w stanie po zamknięciu,
   // żeby okno mogło się płynnie wygasić z tą samą treścią.
@@ -48,7 +49,7 @@ function App() {
   // Gdy przeglądarka złapie oddech, dociągamy okna w tle – pierwsze kliknięcie otwiera je bez czekania.
   useEffect(() => {
     const preload = () => {
-      loadPackageModal()
+      if (showOffer) loadPackageModal()
       loadTreatmentModal()
     }
     if ('requestIdleCallback' in window) {
@@ -57,7 +58,7 @@ function App() {
     }
     const id = window.setTimeout(preload, 2500)
     return () => window.clearTimeout(id)
-  }, [])
+  }, [showOffer])
 
   useSmoothAnchorScroll()
 
@@ -65,14 +66,16 @@ function App() {
     <div className="app">
       <NoticeBanner />
       <Navbar />
-      <main>
+      <main className={showOffer ? undefined : 'app__main--no-offer'}>
         <Hero />
         <About />
-        <Offer
-          onPackageInfo={openPackage}
-          revealedCategoryId={packageInfo.open ? packageInfo.category?.id ?? null : null}
-          revealedPackageId={packageInfo.open ? packageInfo.pkg?.id ?? null : null}
-        />
+        {showOffer && (
+          <Offer
+            onPackageInfo={openPackage}
+            revealedCategoryId={packageInfo.open ? packageInfo.category?.id ?? null : null}
+            revealedPackageId={packageInfo.open ? packageInfo.pkg?.id ?? null : null}
+          />
+        )}
         <SkinGuide onTreatmentInfo={openTreatment} />
 
         {(skinGuide.quote || skinGuide.quoteSignature) && (
@@ -95,7 +98,7 @@ function App() {
       </main>
       <Footer />
       <Suspense fallback={null}>
-        {packageInfo.pkg && (
+        {showOffer && packageInfo.pkg && (
           <PackageModal
             open={packageInfo.open}
             pkg={packageInfo.pkg}

@@ -9,6 +9,7 @@ import AdminIcon from './AdminIcon'
 import Login from './Login'
 import AdminHome from './AdminHome'
 import AdminPageHeader from './AdminPageHeader'
+import { OfferVisibilitySwitch } from './panels/OfferPanel'
 import { formatAdminDate } from './formatAdminDate'
 import { pageDescriptionParts } from './formatPageDescription'
 import './Admin.scss'
@@ -145,9 +146,13 @@ function Admin() {
             <span />
           </button>
           <p className="adm__mobile-title">{active.label}</p>
-          <Link to="/" className="adm-btn adm-btn--quiet">
-            Strona
-          </Link>
+          {activeId === 'pakiety' ? (
+            <OfferVisibilitySwitch />
+          ) : (
+            <Link to="/" className="adm-btn adm-btn--quiet">
+              Strona
+            </Link>
+          )}
         </header>
         {active.pageDescription ? (
           <div className="adm__mobile-desc">
@@ -182,7 +187,9 @@ function Admin() {
             activeId === 'komunikaty'
           }
           actions={
-            ActivePanel ? (
+            activeId === 'pakiety' ? (
+              <OfferVisibilitySwitch />
+            ) : ActivePanel ? (
               <Link
                 to="/"
                 className="adm-btn adm-btn--quiet adm-btn--page-preview"

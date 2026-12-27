@@ -89,6 +89,7 @@ export const sectionDefaults = {
   },
 
   offer: {
+    visible: false,
     kicker: 'Pakiety zabiegowe',
     titleLead: 'Wyselekcjonowane rytuały',
     titleAccent: 'piękna',

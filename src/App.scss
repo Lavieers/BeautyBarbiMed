@@ -1,6 +1,15 @@
 .app {
   min-height: 100svh;
   background-color: var(--color-cream);
+
+  // Bez sekcji Pakiety (deep-tint) SkinGuide + cytat przejmują jej ton,
+  // żeby nie stykały się z kremowym About przed bordowym Process.
+  &__main--no-offer {
+    .skin-guide,
+    .between-quote {
+      background: var(--color-deep-tint);
+    }
+  }
 }
 
 .between-quote {

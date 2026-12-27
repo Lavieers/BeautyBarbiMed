@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useContactInfo, useSection } from '../content/context'
+import { useContactInfo, useOfferVisible, useSection } from '../content/context'
 import { formatHoursLine } from '../lib/hours'
 import { usePortfolioImages } from '../data/galleryFallback'
 import logo from '../assets/logotb-footer.png'
@@ -16,10 +16,13 @@ function Footer() {
   const contactData = useContactInfo()
   const hours = (Array.isArray(contactData.hours) ? contactData.hours.filter(Boolean) : []).map(formatHoursLine)
   const hasGallery = usePortfolioImages().length > 0
+  const showOffer = useOfferVisible()
   const [privacyOpen, setPrivacyOpen] = useState(false)
 
-  // Te same sekcje co w pasku górnym (portfolio znika, gdy nie ma zdjęć).
-  const links = hasGallery ? navLinks : navLinks.filter((link) => link.href !== '#galeria')
+  // Te same sekcje co w pasku górnym (portfolio znika bez zdjęć, pakiety gdy ukryte).
+  const links = navLinks.filter(
+    (link) => (hasGallery || link.href !== '#galeria') && (showOffer || link.href !== '#oferta'),
+  )
 
   const socials = [
     contactData.facebook && { key: 'facebook', href: contactData.facebook, label: 'Facebook' },

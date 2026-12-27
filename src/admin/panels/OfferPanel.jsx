@@ -47,6 +47,55 @@ function offerWithNamedTab(offer, draft) {
   }
 }
 
+export function OfferVisibilitySwitch() {
+  const { sections, refresh } = useContent()
+  const [toggling, setToggling] = useState(false)
+  const [optimisticVisible, setOptimisticVisible] = useState(null)
+
+  const saved = { ...(sectionDefaults[sectionKey] ?? {}), ...(sections?.[sectionKey] ?? {}) }
+  const visible = optimisticVisible ?? Boolean(saved.visible)
+
+  const toggle = async () => {
+    if (toggling) return
+    const nextVisible = !visible
+    setOptimisticVisible(nextVisible)
+    setToggling(true)
+
+    try {
+      const { error } = await supabase
+        .from('sections')
+        .upsert({ key: sectionKey, content: { ...saved, visible: nextVisible } }, { onConflict: 'key' })
+
+      if (error) throw error
+      await refresh()
+    } catch (cause) {
+      console.error('Nie udało się zmienić widoczności pakietów:', cause)
+    } finally {
+      setOptimisticVisible(null)
+      setToggling(false)
+    }
+  }
+
+  return (
+    <div className="adm-offer-visibility">
+      <span className="adm-offer-visibility__label" id="adm-offer-visibility-label">
+        Widoczność
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={visible}
+        aria-labelledby="adm-offer-visibility-label"
+        aria-busy={toggling || undefined}
+        className={`adm-offer-visibility__switch${visible ? ' is-on' : ''}`}
+        onClick={toggle}
+      >
+        <span className="adm-offer-visibility__thumb" aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
 function OfferPanel() {
   const { sections, refresh } = useContent()
   const [draft, setDraft] = useState(null)
@@ -102,7 +151,10 @@ function OfferPanel() {
   const persistOffer = async (content) => {
     const { error } = await supabase
       .from('sections')
-      .upsert({ key: sectionKey, content }, { onConflict: 'key' })
+      .upsert(
+        { key: sectionKey, content: { ...content, visible: Boolean(saved.visible) } },
+        { onConflict: 'key' },
+      )
 
     if (error) throw error
     await refresh()
@@ -423,6 +475,17 @@ function OfferPanel() {
               )}
             </div>
           </div>
+
+          <div className="adm-actions adm-actions--sticky adm-offer__save">
+            <button type="button" className="adm-btn adm-btn--primary adm-offer__save-btn" onClick={save}>
+              Zapisz na stronie
+            </button>
+            <span className="adm-offer__status" aria-live="polite">
+              {status ? (
+                <span className={`adm-status adm-status--${status.kind}`}>{status.text}</span>
+              ) : null}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -433,17 +496,6 @@ function OfferPanel() {
       ) : null}
 
       {modalNode}
-
-      <div className="adm-actions adm-actions--sticky adm-offer__save">
-        <button type="button" className="adm-btn adm-btn--primary adm-offer__save-btn" onClick={save}>
-          Zapisz na stronie
-        </button>
-        <span className="adm-offer__status" aria-live="polite">
-          {status ? (
-            <span className={`adm-status adm-status--${status.kind}`}>{status.text}</span>
-          ) : null}
-        </span>
-      </div>
     </div>
   )
 }

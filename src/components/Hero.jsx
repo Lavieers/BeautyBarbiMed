@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import heroImage from '../assets/hero-bg.webp'
 import Button from './Button'
-import { useContactInfo, useSection } from '../content/context'
+import { useContactInfo, useOfferVisible, useSection } from '../content/context'
 import { mediaUrl } from '../lib/supabaseConfig'
 import './Hero.scss'
 
@@ -14,6 +14,7 @@ const fadeUp = {
 function Hero() {
   const content = useSection('hero')
   const contact = useContactInfo()
+  const showOffer = useOfferVisible()
   const background = mediaUrl(content.backgroundImage) || heroImage
   const frameRef = useRef(null)
   // Raz, przy pierwszym rysowaniu: czy w HTML jest już zdjęcie hero. To zwykła wartość do renderu, nie ref.
@@ -80,7 +81,7 @@ function Hero() {
             {primaryLabel}
           </Button>
 
-          <Button variant="cta-secondary" href="#oferta">
+          <Button variant="cta-secondary" href={showOffer ? '#oferta' : '#cennik'}>
             {secondaryLabel}
           </Button>
         </motion.div>
