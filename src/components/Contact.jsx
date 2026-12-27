@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import Button from './Button'
 import Icon from './Icon'
 import { useContactInfo, useSection } from '../content/context'
-import { formatHoursLine } from '../lib/hours'
+import { parseHoursLine } from '../lib/hours'
 import { defaultMapEmbedSrc, mapEmbedSrc } from '../lib/mapEmbed'
 import './Contact.scss'
 
@@ -17,7 +17,7 @@ function Contact() {
     : contactData.hours
       ? [contactData.hours]
       : []
-  ).map(formatHoursLine)
+  ).map(parseHoursLine)
   const phoneHref = contactData.phoneHref || ''
   const mapSrc = mapEmbedSrc(contactData.mapEmbedUrl) || defaultMapEmbedSrc
 
@@ -114,13 +114,17 @@ function Contact() {
                 </span>
                 <div className="contact__fact-body">
                   <p className="contact__fact-label">Godziny otwarcia</p>
-                  <p className="contact__fact-value">
-                    {hours.map((line, index) => (
-                      <span key={`${line}-${index}`} className="contact__hours-line">
-                        {line}
-                      </span>
+                  <ul className="contact__hours">
+                    {hours.map((entry, index) => (
+                      <li
+                        key={`${entry.days}-${entry.time}-${index}`}
+                        className={`contact__hours-line${entry.closed ? ' contact__hours-line--closed' : ''}`}
+                      >
+                        <span className="contact__hours-day">{entry.days}</span>
+                        {entry.time && <span className="contact__hours-time">{entry.time}</span>}
+                      </li>
                     ))}
-                  </p>
+                  </ul>
                 </div>
               </li>
             )}
