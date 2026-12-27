@@ -274,7 +274,7 @@
   }
 
   // Laptop: cała sekcja kontakt ~10% ciaśniejsza (szerokość, odstępy, typografia).
-  @media (min-width: 901px) and (max-height: 1100px),
+  @media (min-width: 901px) and (max-height: 820px),
     (min-width: 901px) and (max-width: 1599.98px) {
     --contact-pad-top: calc(clamp(1.65rem, 3.2vw, 2.35rem) * 0.9);
     padding-top: var(--contact-pad-top);

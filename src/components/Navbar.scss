@@ -19,7 +19,7 @@
     align-items: center;
     justify-content: space-between;
     height: var(--navbar-top-height);
-    padding: 0 var(--page-padding-x) 0 var(--content-inset);
+    padding: 0 var(--content-inset);
     overflow: hidden;
     border-bottom: 1px solid var(--border-subtle);
     transition: height 0.35s ease, opacity 0.25s ease, border-color 0.35s ease;
@@ -67,7 +67,7 @@
     align-items: center;
     justify-content: space-between;
     height: var(--navbar-main-height);
-    padding: 0 var(--page-padding-x) 0 var(--content-inset);
+    padding: 0 var(--content-inset);
     transition: height 0.35s ease;
   }
 

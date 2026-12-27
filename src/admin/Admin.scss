@@ -2,6 +2,7 @@
 
 .adm {
   --adm-sidebar-w: 15rem;
+  --adm-content-max: 84rem;
 
   display: flex;
 
@@ -179,13 +180,15 @@
 
     flex: 1;
 
+    width: 100%;
+
+    max-width: var(--adm-content-max);
+
     padding: clamp(0.85rem, 2vw, 1.35rem) clamp(0.85rem, 2vw, 1.35rem) 2.5rem;
 
 
 
     &--home {
-
-      max-width: none;
 
       padding-top: clamp(0.75rem, 1.6vw, 1.1rem);
 
@@ -202,6 +205,8 @@
       flex-direction: column;
 
       justify-content: safe center;
+
+      max-width: none;
 
       padding-top: 0.45rem;
 

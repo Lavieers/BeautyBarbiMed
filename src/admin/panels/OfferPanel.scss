@@ -97,10 +97,10 @@
 
 .adm-offer {
   --adm-offer-pad: clamp(0.75rem, 2vw, 1.25rem);
-  // podgląd kart: domyślnie jak laptop; od 1600px — szerszy monitor
-  --adm-offer-preview-max: 54rem;
-  --adm-offer-row-max: 52.5rem;
-  --adm-offer-preview-gutter: clamp(1.25rem, 2.5vw, 2rem);
+  // podgląd kart rośnie płynnie od laptopa do dużego monitora bez skoku przy 1600px
+  --adm-offer-preview-max: clamp(52.5rem, 66vw, 76rem);
+  --adm-offer-row-max: var(--adm-offer-preview-max);
+  --adm-offer-preview-gutter: clamp(1.25rem, 2.8vw, 3.5rem);
   --adm-offer-tabs-gap: clamp(1rem, 3vh, 2rem);
 
   position: relative;
@@ -550,32 +550,16 @@
 }
 
 
-// Komputer: wyśrodkowany rząd kart z marginesem bocznym (bez limitu 16,8 rem ze strony głównej).
+// Komputer: wyśrodkowany rząd 3 kart rosnący płynnie razem z szerokością monitora.
 @media (min-width: 901px) {
   .adm-offer__stage {
     padding-top: 0;
   }
 
   .adm-offer__viewport-main {
+    flex: none;
     align-items: center;
     justify-content: center;
-  }
-
-  .adm-offer__viewport-main > .pkg-carousel {
-    flex: 0 1 auto;
-    width: min(100%, var(--adm-offer-preview-max));
-    min-width: 0;
-    max-width: var(--adm-offer-preview-max);
-    margin-inline: auto;
-    // jak na stronie głównej — nie szersze niż ~16,8 rem na kartę (15,7″ laptop)
-    --pkg-card-width: min(16.8rem, calc((100cqw - 2 * 1.2rem - 1px) / 3));
-  }
-}
-
-// Laptop i mniejszy desktop: bez wewnętrznego paska obcinającego karty, ciaśniejszy tekst
-@media (min-width: 901px) and (max-width: 1599.98px) {
-  .adm-offer__viewport-main {
-    flex: none;
     overflow: visible;
     padding-bottom: 0.35rem;
   }
@@ -589,66 +573,33 @@
     padding-top: 0.35rem;
   }
 
+  .adm-offer__viewport-main > .pkg-carousel {
+    flex: 0 1 auto;
+    width: min(100%, var(--adm-offer-preview-max));
+    min-width: 0;
+    max-width: var(--adm-offer-preview-max);
+    margin-inline: auto;
+    --pkg-card-width: calc((100cqw - 2 * 1.25rem - 1px) / 3);
+
+    .pkg-carousel__track {
+      gap: 1.25rem;
+    }
+  }
+
   .adm-offer .pkg-card {
-    &__name {
-      font-size: 1rem;
+    .pkg-card__name {
+      font-size: clamp(1rem, 0.85rem + 0.32vw, 1.2rem);
       min-height: 2.35em;
     }
 
-    &__text {
-      font-size: 0.8125rem;
+    .pkg-card__text {
+      font-size: clamp(0.8125rem, 0.75rem + 0.14vw, 0.9375rem);
       min-height: calc(3 * 1.45em);
     }
 
-    &__chip {
-      font-size: 0.75rem;
-      padding: 0.32rem 0.55rem;
-    }
-  }
-}
-
-@media (min-width: 1600px) and (min-height: 1101px) {
-  .adm-offer__viewport-main {
-    min-height: calc((min(100cqi, 78rem) - 3rem) / 3 * 5 / 6 + 8.6rem);
-  }
-}
-
-@media (min-width: 1600px) {
-  .adm-offer {
-    --adm-offer-preview-max: 78rem;
-    --adm-offer-row-max: 78rem;
-    --adm-offer-preview-gutter: clamp(2rem, 5vw, 4.5rem);
-  }
-
-  .adm-offer__viewport-main {
-    flex: none;
-    overflow: visible;
-  }
-
-  .adm-offer__viewport {
-    flex: none;
-  }
-
-  .adm-offer__viewport-main > .pkg-carousel {
-    --pkg-card-width: calc((100cqw - 2 * 1.5rem - 1px) / 3);
-
-    .pkg-carousel__track {
-      gap: 1.5rem;
-    }
-  }
-
-  .adm-offer .pkg-card {
     .pkg-card__chip {
-      font-size: 0.875rem;
-      padding: 0.42rem 0.7rem;
-    }
-
-    .pkg-card__name {
-      font-size: 1.25rem;
-    }
-
-    .pkg-card__text {
-      font-size: 0.9375rem;
+      font-size: clamp(0.75rem, 0.7rem + 0.12vw, 0.85rem);
+      padding: clamp(0.32rem, 0.25rem + 0.12vw, 0.4rem) clamp(0.55rem, 0.45rem + 0.18vw, 0.68rem);
     }
   }
 }

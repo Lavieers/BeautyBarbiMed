@@ -65,10 +65,10 @@
     @include section-inner(68rem);
   }
 
-  // Monitor szerszy niż laptop 15,7″: rząd pakietów sięga na całą szerokość strony.
+  // Monitor szerszy niż laptop 15,7″: rząd pakietów trzyma wspólną ramę strony (92 rem).
   @media (min-width: 1600px) {
     &__carousel-wrap {
-      max-width: none;
+      max-width: var(--content-max);
     }
   }
 
@@ -234,9 +234,9 @@
     }
   }
 
-  // Laptop (np. 15,7″ FHD): niższy viewport lub węższe okno niż duży monitor PC.
+  // Laptop (np. 15,7″): niższy viewport lub węższe okno niż duży monitor PC.
   // Po bazowych stylach &__tab — wcześniejsza reguła była przez to nadpisywana.
-  @media (min-width: 901px) and (max-height: 1100px),
+  @media (min-width: 901px) and (max-height: 820px),
     (min-width: 901px) and (max-width: 1599.98px) {
     &__tabs {
       gap: calc(0.45rem * 5 / 6) calc(0.5rem * 5 / 6);

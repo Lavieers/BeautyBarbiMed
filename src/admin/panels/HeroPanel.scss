@@ -1,14 +1,6 @@
 .adm-panel.adm-copy {
   width: 100%;
-  // 68rem wypełnia kolumnę treści na laptopie (~1366px).
-  max-width: 68rem;
-}
-
-// Szerszy monitor: sekcja Zespół na całą szerokość kolumny treści.
-@media (min-width: 1400px) {
-  .adm-panel.adm-copy {
-    max-width: none;
-  }
+  max-width: none;
 }
 
 .adm-copy {
